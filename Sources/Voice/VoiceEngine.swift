@@ -239,7 +239,8 @@ final class VoiceEngine: NSObject, ObservableObject {
 
         currentHandle = PhoneFormat.display(number)
         CallerCardStore.shared.clear() // BOREAL_DIALER_v821 - the in-call screen fetches this call's card.
-        let capturedLine = activeLine
+        // BOREAL_DIALER_LINE_LABELS_v1 - "Calling from" on the keypad wins over the app's current line.
+        let capturedLine = CallingFrom.shared.line ?? activeLine
         pendingOutgoing[uuid] = .pstn(number: number, line: capturedLine)
         // BOREAL_DIALER_v817_CALLS - no Twilio audio until CallKit activates the session.
         audioDevice.isEnabled = false
@@ -376,7 +377,10 @@ final class VoiceEngine: NSObject, ObservableObject {
     /// `onResult` receives true once CallKit is ringing the call.
     /// BOREAL_DIALER_v821 - `card` comes from the Twilio invite's customParameters (callerName, callerCompany,
     /// callerStage, contactId). It is local data, so the first CallKit report already shows the caller's name.
-    func reportIncoming(uuid: UUID, handle: String, card: CallerCard? = nil, onResult: ((Bool) -> Void)? = nil) {
+    /// BOREAL_DIALER_LINE_LABELS_v1 - the business line the ringing call came in on (nil = the main line).
+    @Published private(set) var incomingLineSilo: String?
+
+    func reportIncoming(uuid: UUID, handle: String, card: CallerCard? = nil, lineSilo: String? = nil, onResult: ((Bool) -> Void)? = nil) {
         // BOREAL_DIALER_CALLKIT_REPORTER_v789 - this used to return silently
         // when not idle (including the 1.5 s cooldown after a call), which is a
         // VoIP push with no reported call. Report it and end it at once.
@@ -397,7 +401,8 @@ final class VoiceEngine: NSObject, ObservableObject {
         // contact lookup comes back. iOS shows this verbatim.
         // BOREAL_DIALER_v821 - the invite's callerName when the server sent one.
         let inviteCard = card?.isDisplayable == true ? card : nil
-        update.localizedCallerName = inviteCard?.callKitName ?? PhoneFormat.display(handle)
+        incomingLineSilo = lineSilo // BOREAL_DIALER_LINE_LABELS_v1
+        update.localizedCallerName = CallLine.callKitName(inviteCard?.callKitName ?? PhoneFormat.display(handle), silo: lineSilo)
         if let inviteCard {
             CallerCardStore.shared.set(inviteCard, handle: handle)
         } else {
@@ -447,7 +452,7 @@ final class VoiceEngine: NSObject, ObservableObject {
                 guard self.liveCallUUID == uuid else { return }
                 CallerCardStore.shared.set(card, handle: handle)
                 let update = CXCallUpdate()
-                update.localizedCallerName = display
+                update.localizedCallerName = CallLine.callKitName(display, silo: self.incomingLineSilo) // BOREAL_DIALER_LINE_LABELS_v1
                 CallKitReporter.shared.reportUpdated(uuid: uuid, update: update)
                 WatchBridge.shared.send(WatchEvent(kind: .incomingCall,
                                                    callId: uuid.uuidString,
@@ -462,7 +467,7 @@ final class VoiceEngine: NSObject, ObservableObject {
                 guard let display = resolved.display else { return }
 
                 let update = CXCallUpdate()
-                update.localizedCallerName = display
+                update.localizedCallerName = CallLine.callKitName(display, silo: self.incomingLineSilo) // BOREAL_DIALER_LINE_LABELS_v1
                 CallKitReporter.shared.reportUpdated(uuid: uuid, update: update)
                 WatchBridge.shared.send(WatchEvent(kind: .incomingCall,
                                                    callId: uuid.uuidString,

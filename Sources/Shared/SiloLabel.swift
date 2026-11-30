@@ -6,7 +6,7 @@ enum SiloLabel {
     static func name(forCode code: String) -> String? {
         switch code.trimmingCharacters(in: .whitespaces).uppercased() {
         case "BF": return "Boreal Financial"
-        case "BI": return "Boreal Insurance"
+        case "BI": return "Boreal Risk Management" // brand: never "Boreal Insurance"
         case "SLF": return "Site Level Financial"
         case "KS": return "Keystone"
         default: return nil

@@ -79,7 +79,7 @@ public enum BorealLine: String, Codable, CaseIterable, Sendable {
     public var displayName: String {
         switch self {
         case .BF: return "Boreal Financial"
-        case .BI: return "Boreal Insurance"
+        case .BI: return "Boreal Risk Management"
         case .SLF: return "Site Level Financial"
         case .KS: return "Keystone"
         }

@@ -370,7 +370,8 @@ extension TwilioVoiceManager: @preconcurrency NotificationDelegate {
             // (customParameters), so CallKit can name the caller without waiting on a lookup.
             let card = CallerCard.fromInviteParameters(callInvite.customParameters)
             VoiceEngine.shared.reportIncoming(uuid: invite.uuid, handle: invite.from ?? "Unknown",
-                                              card: card) { [weak self] accepted in
+                                              card: card,
+                                              lineSilo: CallLine.incomingSilo(callInvite.customParameters)) { [weak self] accepted in // BOREAL_DIALER_LINE_LABELS_v1
                 guard !accepted, let self else { return }
                 // CallKit refused the call (Do Not Disturb, blocked number):
                 // nothing is ringing, so the invite must not stay pending.

@@ -9,7 +9,7 @@ enum BorealFocusSilo: String, AppEnum {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Boreal line"
     static var caseDisplayRepresentations: [BorealFocusSilo: DisplayRepresentation] = [
         .bf: "Boreal Financial",
-        .bi: "Boreal Insurance",
+        .bi: "Boreal Risk Management",
         .slf: "Site Level Financial",
         .ks: "Keystone", // DIALER_v850_KS_CRM - only switches for staff who have the Keystone line
     ]

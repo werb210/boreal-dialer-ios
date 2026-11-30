@@ -8,6 +8,7 @@ struct DialerView: View {
     @ObservedObject private var reachability = ReachabilityManager.shared
     @ObservedObject private var recordingManager = RecordingManager.shared
     @ObservedObject private var deepLinks = DeepLinkCoordinator.shared
+    @ObservedObject private var callingFrom = CallingFrom.shared // BOREAL_DIALER_LINE_LABELS_v1
     @State private var contactContext: String?
 
     // BOREAL_DIALER_MOCKUP_LAYOUT_v60 - laid out like the concept mockup: number,
@@ -61,6 +62,8 @@ struct DialerView: View {
                     }
                 }
                 .accessibilityLabel(number.isEmpty ? "No number entered" : "Number \(number)")
+
+            CallingFromPicker(callingFrom: callingFrom, currentSilo: voiceEngine.activeLine.rawValue) // BOREAL_DIALER_LINE_LABELS_v1
 
             QuickCallRow()
 
@@ -495,5 +498,49 @@ struct KeypadGrid: View {
 
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// BOREAL_DIALER_LINE_LABELS_v1 - "Calling from": the business line the next outgoing call shows to the person called.
+struct CallingFromPicker: View {
+    @ObservedObject var callingFrom: CallingFrom
+    let currentSilo: String
+
+    private var shown: String { callingFrom.silo ?? currentSilo.uppercased() }
+
+    var body: some View {
+        Menu {
+            Button {
+                callingFrom.silo = nil
+            } label: {
+                Text("App's current line (\(CallLine.name(forSilo: currentSilo)))")
+            }
+            ForEach(callingFrom.choices, id: \.self) { silo in
+                Button {
+                    callingFrom.silo = silo
+                } label: {
+                    if callingFrom.silo == silo {
+                        Label(CallLine.name(forSilo: silo), systemImage: "checkmark")
+                    } else {
+                        Text(CallLine.name(forSilo: silo))
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text("Calling from")
+                    .font(.system(size: 13))
+                    .foregroundColor(Theme.faint)
+                Text(CallLine.name(forSilo: shown))
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(Theme.text)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(Theme.muted)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Calling from \(CallLine.name(forSilo: shown)). Double-tap to change.")
     }
 }

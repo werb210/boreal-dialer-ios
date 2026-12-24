@@ -1,0 +1,8 @@
+// BF_TV_v1 (Todd 2026-12-23) - Boreal Financial TV: the sales scoreboard for an office Apple TV, on TestFlight only.
+// It pairs with BF-Server directly (Settings > Screens); there is no Keystone in between.
+// "//" starts a comment in an .xcconfig, so URLs are written https:/$()/host ($() expands to nothing).
+BF_TV_BUNDLE_ID = com.borealfinancial.tv
+BF_TV_DISPLAY_NAME = Boreal Financial TV
+BF_SERVER_URL = https:/$()/server.boreal.financial
+// The company team (2630108 Alberta Ltd.). The "Upload Apple TV build" workflow reads this line.
+DEVELOPMENT_TEAM = 76VAY7UJKJ

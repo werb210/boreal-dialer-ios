@@ -293,6 +293,12 @@ struct BorealAppShortcuts: AppShortcutsProvider {
             "Read my missed \(.applicationName) calls"
         ])
         // BOREAL_DIALER_v823_VOICE_NOTES - nine shortcuts in all (Apple's limit is ten).
+        // BOREAL_DIALER_ASK_MAYA_v1 - ten shortcuts in all (Apple's limit).
+        AppShortcut(intent: AskMayaIntent(), phrases: [
+            "Ask Maya in \(.applicationName)",
+            "Ask \(.applicationName) Maya",
+            "Tell Maya in \(.applicationName)"
+        ])
         AppShortcut(intent: RecordBorealNoteIntent(), phrases: [
             "Record a note in \(.applicationName)",
             "Add a \(.applicationName) note",

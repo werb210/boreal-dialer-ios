@@ -1,0 +1,55 @@
+# BF_TV_v1 - Boreal Financial TV, the Apple TV scoreboard app (its own small project; the dialler's project is untouched).
+# cd TV && xcodegen generate
+name: BorealTV
+options:
+  bundleIdPrefix: com.borealfinancial
+  deploymentTarget:
+    tvOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0"
+    SWIFT_VERSION: "5.0"
+configFiles:
+  Debug: Config/TV.xcconfig
+  Release: Config/TV.xcconfig
+schemes:
+  BorealTV:
+    build:
+      targets:
+        BorealTV: all
+        BorealTVTests: [test]
+    test:
+      targets:
+        - BorealTVTests
+targets:
+  BorealTV:
+    type: application
+    platform: tvOS
+    sources:
+      - Sources
+      - Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BF_TV_BUNDLE_ID)
+        PRODUCT_NAME: BorealTV
+        INFOPLIST_FILE: Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: "App Icon & Top Shelf Image"
+        TARGETED_DEVICE_FAMILY: "3"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: NO
+  BorealTVTests:
+    type: bundle.unit-test
+    platform: tvOS
+    sources:
+      - Tests
+    dependencies:
+      - target: BorealTV
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BF_TV_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/BorealTV.app/BorealTV
+        BUNDLE_LOADER: $(TEST_HOST)
